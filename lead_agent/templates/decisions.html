@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Decisions{% endblock %}
+{% block nav_decisions %}text-white fw-semibold{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <h5 class="mb-0 fw-semibold">Standing Decisions</h5>
+  <button class="btn btn-sm btn-outline-primary ms-auto"
+          data-bs-toggle="collapse" data-bs-target="#addForm">+ Add Decision</button>
+</div>
+
+<div class="collapse mb-4" id="addForm">
+  <div class="card">
+    <div class="card-body">
+      <h6 class="mb-3">New Standing Decision</h6>
+      <form method="post" action="/decisions">
+        <div class="mb-2">
+          <input class="form-control" name="topic"
+                 placeholder="Topic (e.g. 'bt-engine is a library not a container')" required>
+        </div>
+        <div class="mb-2">
+          <textarea class="form-control" name="decision" rows="3"
+                    placeholder="The decision / answer agents will receive" required></textarea>
+        </div>
+        <div class="mb-3">
+          <input class="form-control" name="rationale"
+                 placeholder="Rationale — why this decision was made (optional)">
+        </div>
+        <button class="btn btn-primary btn-sm">Save</button>
+        <button type="button" class="btn btn-link btn-sm text-muted"
+                data-bs-toggle="collapse" data-bs-target="#addForm">Cancel</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% if decisions %}
+  {% for d in decisions %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <h6 class="mb-0">{{ d.topic }}</h6>
+        <div class="d-flex gap-2 align-items-center">
+          <span class="badge bg-light text-muted border badge-source">{{ d.source }}</span>
+          <small class="text-muted">{{ d.created_at }}</small>
+        </div>
+      </div>
+      <p class="mb-1">{{ d.decision }}</p>
+      {% if d.rationale %}
+        <small class="text-muted fst-italic">{{ d.rationale }}</small>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-info border-0">
+    No standing decisions yet.
+    Answer a pending question and check "Save as standing decision",
+    or add one manually above.
+  </div>
+{% endif %}
+{% endblock %}

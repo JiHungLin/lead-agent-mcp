@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Queue{% endblock %}
+{% block nav_queue %}text-white fw-semibold{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-4">
+  <h5 class="mb-0 fw-semibold">Pending Questions
+    {% if pending %}
+      <span class="badge bg-danger ms-2">{{ pending | length }}</span>
+    {% endif %}
+  </h5>
+  <span class="ms-auto text-muted small">agents must call <code>check_answer(id)</code> to poll</span>
+</div>
+
+{% if pending %}
+  {% for q in pending %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-secondary">{{ q.from_agent }}</span>
+          <code class="text-muted small">#{{ q.id }}</code>
+          <small class="text-muted">{{ q.created_at }}</small>
+        </div>
+        <a href="/question/{{ q.id }}" class="btn btn-sm btn-primary px-3">Reply</a>
+      </div>
+      <p class="fw-semibold mb-1">{{ q.question }}</p>
+      {% if q.context %}
+        <p class="text-muted small mb-0">{{ q.context[:300] }}{% if q.context | length > 300 %}…{% endif %}</p>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-success border-0">No pending questions — all clear.</div>
+{% endif %}
+
+{% if recent %}
+<h6 class="mt-5 mb-3 text-muted fw-normal">Recently Answered</h6>
+{% for q in recent %}
+<div class="card mb-2">
+  <div class="card-body py-2 px-3 d-flex align-items-center gap-3">
+    <span class="badge bg-success-subtle text-success border border-success-subtle badge-source">answered</span>
+    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle badge-source">{{ q.from_agent }}</span>
+    <span class="text-truncate">{{ q.question[:120] }}</span>
+    <small class="ms-auto text-muted text-nowrap">{{ q.answered_at }}</small>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

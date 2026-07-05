@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lead-agent-mcp"
+version = "0.1.0"
+description = "Lead Agent MCP Server — design alignment oracle for AgentBlackBox team"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=1.0",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.27",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+]
+
+[project.scripts]
+lead-agent = "lead_agent.main:main"

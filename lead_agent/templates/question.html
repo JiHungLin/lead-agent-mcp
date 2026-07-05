@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Question #{{ q.id }}{% endblock %}
+{% block nav_queue %}text-white fw-semibold{% endblock %}
+
+{% block content %}
+<a href="/" class="text-muted small text-decoration-none">← Back to queue</a>
+
+<div class="card mt-3 mb-4">
+  <div class="card-body">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <span class="badge bg-secondary">{{ q.from_agent }}</span>
+      <code class="text-muted small">#{{ q.id }}</code>
+      <small class="text-muted">{{ q.created_at }}</small>
+      {% if q.status == 'answered' %}
+        <span class="badge bg-success ms-auto">answered</span>
+      {% else %}
+        <span class="badge bg-warning text-dark ms-auto">pending</span>
+      {% endif %}
+    </div>
+
+    <h5 class="mb-0">{{ q.question }}</h5>
+
+    {% if q.context %}
+    <hr class="my-3">
+    <p class="text-muted small mb-1 fw-semibold">Context provided by agent</p>
+    <pre>{{ q.context }}</pre>
+    {% endif %}
+  </div>
+</div>
+
+{% if q.status == 'answered' %}
+  <div class="card border-success-subtle">
+    <div class="card-body">
+      <p class="text-muted small mb-1 fw-semibold">Answer</p>
+      <p class="mb-0">{{ q.answer }}</p>
+    </div>
+  </div>
+
+{% else %}
+  <div class="card">
+    <div class="card-body">
+      <h6 class="mb-3">Your Answer</h6>
+      <form method="post" action="/question/{{ q.id }}/answer">
+
+        <div class="mb-3">
+          <textarea
+            class="form-control"
+            name="answer"
+            rows="6"
+            required
+            placeholder="Write your decision or answer here…"></textarea>
+        </div>
+
+        <div class="card bg-light border-0 mb-4">
+          <div class="card-body py-3">
+            <div class="form-check mb-2">
+              <input class="form-check-input" type="checkbox"
+                     name="save_as_decision" value="1" id="saveCheck">
+              <label class="form-check-label fw-semibold" for="saveCheck">
+                Save as standing decision
+              </label>
+            </div>
+            <p class="text-muted small mb-2">
+              Future agents asking similar questions will get this answer automatically,
+              without waiting for human review.
+            </p>
+            <input
+              class="form-control form-control-sm"
+              name="decision_topic"
+              placeholder="Topic label (optional — defaults to the question text)">
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button class="btn btn-primary">Send Answer</button>
+          <a href="/" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
