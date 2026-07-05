@@ -49,7 +49,8 @@ lead-agent \
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--workspace` | *(required)* | Folder to serve — design docs, specs, any files agents should be able to read |
+| `--workspace` | *(required)* | Primary folder — design docs, specs, any files agents should be able to read |
+| `--memory` | — | Extra path to include, namespaced by directory name. Repeatable. See [Syncing Claude memory](#syncing-claude-code-memory) |
 | `--name` | `lead-agent` | MCP server name visible to connecting agents |
 | `--description` | `Design alignment oracle` | Short description shown in MCP tool discovery |
 | `--mcp-port` | `8765` | Port for MCP SSE — agents connect here |
@@ -122,6 +123,36 @@ Open `http://localhost:8080` on the lead's machine.
 When answering, you can optionally **Save as standing decision** with a topic label. The next agent asking a similar question will receive the answer automatically without waiting for human review.
 
 **Decisions** — browse and manage all standing decisions. Add new ones manually to pre-answer known policy without waiting for a question to arrive.
+
+## Syncing Claude Code memory
+
+Claude Code stores its cross-session memory in `~/.claude/projects/<encoded-path>/memory/`. These files capture project direction, design decisions, and context built up through your conversations — exactly what team agents should align with.
+
+Pass this path via `--memory` and it becomes available under the `memory/` namespace:
+
+```bash
+lead-agent \
+  --workspace ~/projects/design-docs \
+  --memory ~/.claude/projects/-home-you-projects-myproject/memory \
+  --name "my-project-lead"
+```
+
+Find your encoded path:
+```bash
+ls ~/.claude/projects/
+```
+
+With this flag active, `list_workspace_docs()` includes `memory/user-preferences.md`, `memory/project-decisions.md`, etc., and `search_workspace("bt-engine")` searches them alongside your design docs.
+
+You can mount multiple extra paths:
+```bash
+lead-agent \
+  --workspace ~/design-docs \
+  --memory ~/.claude/projects/.../memory \
+  --memory ~/personal-notes/project
+```
+
+> **Note**: Memory files contain your personal conversation history with Claude. Only mount paths you're comfortable sharing with the team.
 
 ## Architecture
 
