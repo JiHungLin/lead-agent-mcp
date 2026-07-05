@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Iterator, Optional
 
 _INCLUDE_EXTS = {".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".py"}
-_SKIP_DIRS = {".git", ".claude", "__pycache__", "node_modules", ".venv", "venv", ".data"}
+_SKIP_DIRS = {".git", "__pycache__", "node_modules", ".venv", "venv", ".data"}
 
 
 class Workspace:
